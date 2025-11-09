@@ -9,13 +9,9 @@ import {
     Paper,
     Button,
 } from "@mui/material";
-import { Task } from "./Dashboard";
+import { TaskTableProps } from "./interfaces";
 
-interface TaskTableProps {
-    tasks: Task[];
-    onModify: (taskId: string) => void;
-    onDelete: (taskId: string) => void;
-}
+
 
 export const TaskTable: React.FC<TaskTableProps> = ({
     tasks,

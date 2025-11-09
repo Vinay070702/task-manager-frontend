@@ -11,15 +11,7 @@ import {
 import React from "react";
 import { Navbar } from "./Navbar";
 import { TaskTable } from "./TaskTable";
-
-export interface Task {
-    id: string;
-    title: string;
-    description: string;
-    status: "pending" | "in-progress" | "completed";
-    createdAt: string;
-    updatedAt: string;
-}
+import { ModifyTaskDialogProps, Task } from "./interfaces";
 
 export const Dashboard: React.FC = () => {
     const [tasks, setTasks] = React.useState<Task[]>([]);
@@ -38,9 +30,8 @@ export const Dashboard: React.FC = () => {
     };
     React.useEffect(() => {
         fetchTasks();
-    }, []);
+    }, [selectedTask]);
     const handleModify = (taskId: string) => {
-        // Pop up a dialog to modify the task
         console.log("Modify task:", taskId);
         setSelectedTask(tasks.find((task) => task.id === taskId) || null);
     };
@@ -50,6 +41,7 @@ export const Dashboard: React.FC = () => {
             <Typography variant="h4" sx={{ mt: 3, mb: 2 }} align="center">
                 Dashboard
             </Typography>
+            <Button>Create Item</Button>
             <TaskTable
                 tasks={tasks}
                 onModify={handleModify}
@@ -62,11 +54,6 @@ export const Dashboard: React.FC = () => {
         </div>
     );
 };
-
-interface ModifyTaskDialogProps {
-    selectedTask: Task | null;
-    setSelectedTask: React.Dispatch<React.SetStateAction<Task | null>>;
-}
 
 const ModifyTaskDialog: React.FC<ModifyTaskDialogProps> = ({
     selectedTask,
@@ -124,8 +111,25 @@ const ModifyTaskDialog: React.FC<ModifyTaskDialogProps> = ({
                     <Button
                         variant="contained"
                         color="primary"
-                        onClick={() => {
+                        onClick={async () => {
                             // Handle task modification
+                            const token = localStorage.getItem("authToken");
+                            const updateRes = await fetch(
+                                `http://localhost:3000/tasks/${selectedTask?.id}`,
+                                {
+                                    method: "PATCH",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        Authorization: `Bearer ${token}`,
+                                    },
+                                    body: JSON.stringify(selectedTask),
+                                }
+                            );
+                            if (updateRes.ok) {
+                                console.log("Task updated successfully");
+                            } else {
+                                console.error("Failed to update task");
+                            }
                             console.log("Task modified:", selectedTask);
                             setSelectedTask(null);
                         }}
